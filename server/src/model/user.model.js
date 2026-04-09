@@ -15,6 +15,10 @@ const userSchema =  new  mongoose.Schema({
     },
     github:{
         type:String
+    },
+   
+    refreshToken:{
+        type:String
     }
 } ,{
     timestamps:true
