@@ -3,38 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { created, customError, success } from "../utils/responseHandler.js";
-// export const registerController = asyncHandler(async (req, res) => {
-//     let{userName , email , password , github} = req.body
 
-//     if(!userName || !email || !password || !github){
-//         throw new ErrorHandler("All field are required" , 400)
-//     }
-//     let isExist = await userModel.findOne({email})
-
-//     if(isExist){
-//         throw new ErrorHandler("User already Exist" , 400 )
-//     }
-//     let hashPass = await  bcrypt.hash(password , 10)
-
-//     let newUser = await userModel.create({
-//         userName,
-//         email,
-//         password:hashPass,
-//         github
-//     })
-
-//     if(!newUser) throw new ErrorHandler("SomeThing went Wrong" , 404)
-
-//      let token =   jwt.sign({id:newUser._id} , process.env.JWT_SECRET,{
-//         expiresIn:"7d"
-//      })
-
-//      res.cookie("token" , token)
-
-//      return res.status(201).json({
-
-//      })
-// });
 
 export const registerController = asyncHandler(async (req, res) => {
   let { userName, email, password } = req.body;
@@ -87,7 +56,6 @@ export const registerController = asyncHandler(async (req, res) => {
     {
       userName: newUser.userName,
       email: newUser.email,
-      password: newUser.password,
       accessToken: accessToken,
     },
     "User Register SuccessFully",
@@ -128,7 +96,7 @@ export const loginController = asyncHandler(async (req, res) => {
   });
 
   let accessToken = jwt.sign({ id: isExist._id }, process.env.JWT_SECRET, {
-    expiresIn: "15",
+    expiresIn: "15m",
   });
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
@@ -138,14 +106,14 @@ export const loginController = asyncHandler(async (req, res) => {
 
   return success(
     res,
-    { email: isExist.email, password: isExist.password , accessToken:accessToken },
+    { email: isExist.email , accessToken:accessToken },
     "User Login successFully ",
     200,
   );
 });
 
 export const getMeController = asyncHandler(async (req, res) => {
-  let token = req.cookie.accessToken;
+  let token = req.cookies.accessToken;
 
   if (!token) return customError(res, {}, 401, "Token Not Found");
 
@@ -153,6 +121,7 @@ export const getMeController = asyncHandler(async (req, res) => {
 
   let user = await userModel.findById(decode.id);
 
+   if(!user) return (res, {} , 400 , "User Not Found")
   return success(
     res,
     { username: user.userName, email: user.email },
@@ -162,17 +131,14 @@ export const getMeController = asyncHandler(async (req, res) => {
 });
 
 export const refreshTokenController = asyncHandler(async (req, res) => {
-  let refreshToken = req.cookie.refreshToken;
+  let refreshToken = req.cookies.refreshToken;
   if (!refreshToken) return customError(res, {}, 401, "refreshToken Not Found");
-  console.log( "refreshToken decode name",refreshToken);
   
 
   let decode = jwt.verify(refreshToken, process.env.JWT_SECRET);
-  console.log(" refreshToken decode name " ,decode);
   
 
   let user = await userModel.findById(decode.id);
-  console.log("refreshToken user name");
   
 
   // let refreshTokenHash = await bcrypt.hash(refreshToken, 10);
@@ -209,34 +175,6 @@ export const refreshTokenController = asyncHandler(async (req, res) => {
     200,
   );
 });
-// export const logoutController = asyncHandler(async (req, res) => {
-//   let { refreshToken, accessToken } = req.cookie;
-
-//   if (!refreshToken || accessToken)
-//     return customError(
-//       res,
-//       400,
-//       {},
-//       " refreshToken and accessToken token Not Missing",
-//     );
-
-//   const user = await userModel.findById(req.user.id);
-
-//   if (!user) return customError(res, 400, {}, "User Not FOund");
-
-//   const isValid = await bcrypt.compare(refreshToken, user.refreshToken);
-
-//   if (!isValid) return customError(res, 400, {}, "Invalid Token");
-
-//   user.refreshToken = "";
-//   await user.save();
-
-//   res.clearCookie("refreshToken");
-//   res.clearCookie("accessToken");
-
-//   return success(res, 200 , {} , "User LogOut SuccessFully")
-// });
-
 
 export const logoutController = asyncHandler(async(req, res)=>{
    let  refreshToken = req.cookies.refreshToken
