@@ -2,26 +2,57 @@ import fs from "fs";
 import path from "path";
 import { customError, success } from "../../utils/responseHandler.js";
 
-export const createFolder = async (req, res) => {
-  const { folderName } = req.body;
-  // console.log(folderName)
+  export const createFolder = async (req, res) => {
+    const { folderName } = req.body;
+    // console.log(folderName)
 
-  const currentDir = path.resolve() + "/assets/files" 
+    const currentDir = path.resolve() + "/assets" 
 
-  fs.mkdir(`${currentDir}/${folderName}`, { recursive: true }, (err) => {
-    if (err) {
-      return customError(res, err.message || "Error creating folder");
-    }
+    fs.mkdir(`${currentDir}/${folderName}`, { recursive: true }, (err) => {
+      if (err) {
+        return customError(res, err.message || "Error creating folder");
+      }
 
-    return success(res, { message: "Folder created successfully ✅" });
-  });
-};
+      return success(res, { message: "Folder created successfully " });
+    });
+  };
+
+
+
+// export const createFolder = (req, res) => {
+//   const { folderName, fileName } = req.body;
+
+//   const basePath = path.resolve() + "/assets";
+
+//   const folderPath = `${basePath}/${folderName}`;
+
+//   const filePath = `${folderPath}/${fileName}`;
+
+//   fs.mkdir(folderPath, { recursive: true }, (err) => {
+//     if (err) {
+//        return customError(res, err.message || "Error creating folder");
+//     }
+
+//     fs.writeFile(filePath, "Hello Bhai ", (err) => {
+//       if (err) {
+//       return customError(res, err.message || "Error creating folder");
+//       }
+
+     
+//         return success(res, { message: "Folder created successfully " });
+    
+//     });
+//   });
+// };
+
+
 
 export const readFolder = async (req, res) => {
   let { folderName } = req.body;
   console.log(folderName);
 
   const currentDir = path.resolve() + "/assets";
+  console.log(currentDir);
   fs.readdir(
     `${currentDir}/${folderName}`,
     { recursive: true },
@@ -31,10 +62,13 @@ export const readFolder = async (req, res) => {
       } 
       console.log(files)
 
-      return success(res, { message: "Folder Read SuccessFully", files });
+      let totalFiles =  files.length
+
+      return success(res, { message: "Folder Read SuccessFully",   totalFiles ,files });
     },
   );
 };
+
 
 
 export const UpdateFolder = async(req, res) =>{
