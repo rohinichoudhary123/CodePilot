@@ -1,8 +1,8 @@
-import userModel from "../model/user.model.js";
-import { asyncHandler } from "../utils/asyncHandler.js";
+import userModel from "../../model/user.model.js"
+import { asyncHandler } from "../../utils/asyncHandler.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { created, customError, success } from "../utils/responseHandler.js";
+import { created, customError, success } from "../../utils/responseHandler.js";
 
 
 export const registerController = asyncHandler(async (req, res) => {

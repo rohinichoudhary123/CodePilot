@@ -2,7 +2,7 @@ import dotenv from "dotenv"
 dotenv.config()
 import express from "express"
 import Router from "./router/index.js"
-import authRouter from "./router/auth.router.js"
+import authRouter from "./router/auth/auth.router.js"
 import cookieParser from "cookie-parser";
 
 
