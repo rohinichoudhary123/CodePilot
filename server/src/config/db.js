@@ -3,7 +3,7 @@ import mongoose from "mongoose"
 
 const createDb = async()=>{
     try {
-        let res = await mongoose.connect("mongodb://0.0.0.0/codepilot")
+        let res = await mongoose.connect("mongodb://0.0.0.0/VsCode")
         if(res){
             console.log("Mongoose is connected");
             

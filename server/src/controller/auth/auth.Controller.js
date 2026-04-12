@@ -1,15 +1,13 @@
-import userModel from "../../model/user.model.js"
+import userModel from "../../model/user.model.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { created, customError, success } from "../../utils/responseHandler.js";
 
-
 export const registerController = asyncHandler(async (req, res) => {
-  let { userName, email, password } = req.body;
-
-  if (!userName || !email || !password)
-    customError(res, {}, "All field are required", 400);
+  let { firstName, lastName, email, password } = req.body;
+  if (!firstName || !lastName || !email || !password)
+    return customError(res, {}, "All field are required", 400);
 
   let isExist = await userModel.findOne({ email });
 
@@ -18,7 +16,8 @@ export const registerController = asyncHandler(async (req, res) => {
   let hashPass = await bcrypt.hash(password, 10);
 
   let newUser = await userModel.create({
-    userName,
+    firstName,
+    lastName,
     email,
     password: hashPass,
   });
@@ -38,13 +37,15 @@ export const registerController = asyncHandler(async (req, res) => {
   res.cookie("refreshToken", refreshToken, {
     httpOnly: true,
     secure: true,
-    sameSite: "strict",
+    sameSite: "lax",
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
   });
 
   let accessToken = jwt.sign({ id: newUser._id }, process.env.JWT_SECRET, {
-    expiresIn: "15",
+    expiresIn: "15m",
   });
+  newUser.accessToken = accessToken;
+  await newUser.save();
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
     secure: true,
@@ -54,7 +55,8 @@ export const registerController = asyncHandler(async (req, res) => {
   return created(
     res,
     {
-      userName: newUser.userName,
+      firstName: newUser.firstName,
+      lastName: newUser.lastName,
       email: newUser.email,
       accessToken: accessToken,
     },
@@ -98,6 +100,8 @@ export const loginController = asyncHandler(async (req, res) => {
   let accessToken = jwt.sign({ id: isExist._id }, process.env.JWT_SECRET, {
     expiresIn: "15m",
   });
+  isExist.accessToken = accessToken;
+  await isExist.save();
   res.cookie("accessToken", accessToken, {
     httpOnly: true,
     secure: true,
@@ -106,7 +110,7 @@ export const loginController = asyncHandler(async (req, res) => {
 
   return success(
     res,
-    { email: isExist.email , accessToken:accessToken },
+    { email: isExist.email, accessToken: accessToken },
     "User Login successFully ",
     200,
   );
@@ -121,7 +125,7 @@ export const getMeController = asyncHandler(async (req, res) => {
 
   let user = await userModel.findById(decode.id);
 
-   if(!user) return (res, {} , 400 , "User Not Found")
+  if (!user) return (res, {}, 400, "User Not Found");
   return success(
     res,
     { username: user.userName, email: user.email },
@@ -133,13 +137,10 @@ export const getMeController = asyncHandler(async (req, res) => {
 export const refreshTokenController = asyncHandler(async (req, res) => {
   let refreshToken = req.cookies.refreshToken;
   if (!refreshToken) return customError(res, {}, 401, "refreshToken Not Found");
-  
 
   let decode = jwt.verify(refreshToken, process.env.JWT_SECRET);
-  
 
   let user = await userModel.findById(decode.id);
-  
 
   // let refreshTokenHash = await bcrypt.hash(refreshToken, 10);
 
@@ -176,21 +177,21 @@ export const refreshTokenController = asyncHandler(async (req, res) => {
   );
 });
 
-export const logoutController = asyncHandler(async(req, res)=>{
-   let  refreshToken = req.cookies.refreshToken
-   let accessToken = req.cookies.accessToken
-  if(!refreshToken || !accessToken) return customError(res , 400 , {} ,"RefreshToken Missing")
+export const logoutController = asyncHandler(async (req, res) => {
+  let refreshToken = req.cookies.refreshToken;
+  let accessToken = req.cookies.accessToken;
+  if (!refreshToken || !accessToken)
+    return customError(res, 400, {}, "RefreshToken Missing");
 
-    let decode = jwt.verify(refreshToken , process.env.JWT_SECRET)
+  let decode = jwt.verify(refreshToken, process.env.JWT_SECRET);
 
-    let user = await userModel.findById(decode.id)
-    if(!user) return customError(res, 400 , {} ,"User not Found")
+  let user = await userModel.findById(decode.id);
+  if (!user) return customError(res, 400, {}, "User not Found");
 
-    user.refreshToken = ""
-    await user.save()  
-   res.clearCookie("refreshToken")
-  res.clearCookie("accessToken") 
+  user.refreshToken = "";
+  await user.save();
+  res.clearCookie("refreshToken");
+  res.clearCookie("accessToken");
 
-
-  return success(res, 200 , {} ,"User  logout SuccessFully")
-})
+  return success(res, 200, {}, "User  logout SuccessFully");
+});

@@ -1,31 +1,39 @@
- import mongoose from "mongoose"
-const userSchema =  new  mongoose.Schema({
-    userName:{
-      type:String,
-      required:[true, "Username is required"]
+import mongoose from "mongoose";
+const userSchema = new mongoose.Schema(
+  {
+    firstName: {
+      type: String,
+      required: [true, "Username is required"],
     },
-    email:{
-        type:String,
-        required:[true , "Email is required"],
-        unique:[true  , " Email unique required"]
+    lastName: {
+      type: String,
+      required: [true, "Username is required"],
     },
-    password:{
-        type:String,
-        required:[true , "password is required"]
+    email: {
+      type: String,
+      required: [true, "Email is required"],
+      unique: [true, " Email unique required"],
     },
-    github:{
-        type:String
+    password: {
+      type: String,
+      required: [true, "password is required"],
     },
-   
-    refreshToken:{
+    github: {
+      type: String,
+    },
+
+    refreshToken: {
+      type: String,
+    },
+   accessToken:{
         type:String
     }
-} ,{
-    timestamps:true
-})
+  },
+  {
+    timestamps: true,
+  },
+);
 
+const userModel = mongoose.model("User", userSchema);
 
-const userModel = mongoose.model("User" , userSchema)
-
-
-export default userModel
+export default userModel;
