@@ -1,13 +1,8 @@
-import { axiosInstance } from "../../config/axios.config"
+import { axiosInstance } from "../../config/axios.config";
+import asyncHandler from "../../utils/asyncHander";
 
-
-export const huggingHandler = async (prompt)=>{
-    try {
-        let res = await  axiosInstance.post("/api/v1/ai/c"+prompt)
-
-  console.log(res?.data)
-        return res?.data
-    } catch (error) {
-        console.log("This is error in al")
-    }
-}
+export const huggingHandler = asyncHandler(async (prompt) => {
+  let response = await axiosInstance.post("/api/v1/ai/c" + prompt);
+  console.log(response?.data);
+  return response?.data;
+});

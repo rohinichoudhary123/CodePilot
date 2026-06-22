@@ -1,67 +1,53 @@
-import axios from "axios"
+import axios from "axios";
 import { axiosInstance } from "../../config/axios.config";
-
-export const registerHandler = async()=>{
-    try {
-        let res =  await axiosInstance.post("/api/v1/register")
-        console.log(res.data);
-        return res?.data ;
-        
-    } catch (error) {
-        console.log("This is error in register " , error);
-        
-    }
-}
+import asyncHandler from "../../utils/asyncHander";
+import { setUserData } from "../../redux/feature/userSlice";
 
 
+// export const registerHandler = asyncHandler(async (data) => {
 
-export const loginHandler = async()=>{
-    try {
-        let res =  await axiosInstance.post("/api/v1/login")
-        console.log(res.data);
-        return res?.data ;
-        
-    } catch (error) {
-        console.log("This is error in register " , error);
-        
-    }
-}
+   
+//   let response = await axiosInstance.post("/api/v1/register" , data);
+//   console.log(response.data);
+// return response?.data
+// });
 
+export const registerHandler = (data) => async (dispatch) => {
+  const res = await axiosInstance.post("/api/v1/register", data);
+  dispatch(setUserData(res.data));
+  console.log(res.data);
+  
+};
+export const loginHandler = asyncHandler(async (data) => {
+  let response = await axiosInstance.post("/api/v1/login" , data);
 
-export const logoutHandler = async()=>{
-    try {
-        let res =  await axios.post("/api/v1/logout")
-        console.log(res.data);
-        return res?.data ;
-        
-    } catch (error) {
-        console.log("This is error in register " , error);
-        
-    }
-}
+  console.log(response);
+  return response?.data
+});
 
+ export const logoutHandler = asyncHandler(async(data)=>{
+    let response = await axiosInstance.get("/api/v1/logout")
 
-export const getMeHandler = async()=>{
-    try {
-        let res =  await axios.post("/api/v1/get-me")
-        console.log(res.data);
-        return res?.data ;
-        
-    } catch (error) {
-        console.log("This is error in register " , error);
-        
-    }
-}
+    console.log(response.data);
+    return response?.data
+    
+ })
+
+ export const getMeHandler = asyncHandler(async(data)=>{
+    let response = await axiosInstance.get("/api/v1/get-me")
+
+    console.log(response?.data);
+    return response?.data
+    
+ })
 
 
-export const refreshTokenHandler = async()=>{
-    try {
-        let res =  await axios.post("/api/v1/refreshToken")
-        console.log(res.data);
-        return res?.data ;
-        
-    } catch (error) {
-        console.log("This is error in register " , error);
-        
-    }
-}
+ export const refreshTokenHandler = asyncHandler(async(data)=>{
+    let response = await axiosInstance.get("/api/v1/refreshToken")
+
+    console.log(response?.data);
+    return response?.data
+    
+ })
+
+

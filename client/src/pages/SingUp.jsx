@@ -6,6 +6,8 @@ import { IoEyeOffOutline } from "react-icons/io5";
 import { ClipLoader } from "react-spinners";
 import axios from "axios";
 import { toast } from "react-toastify";
+import { registerHandler } from "../services/auth";
+import { useDispatch } from "react-redux";
 const SingUp = ({ setToggle }) => {
   const [show, setShow] = useState(false);
   const [firstName, setFirstName] = useState("");
@@ -13,26 +15,34 @@ const SingUp = ({ setToggle }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch(); 
+  // const handelSingUp = async (data) => {
+  //   setLoading(true);
+  //   try {
+  //     let res = await axios.post(
+  //       "http://localhost:3000/api/auth/register",
+  //       data,
+  //       {
+  //         withCredentials: true,
+  //       },
+  //     );
+  //     console.log(res.data);
 
-  const handelSingUp = async (data) => {
-    setLoading(true);
-    try {
-      let res = await axios.post(
-        "http://localhost:3000/api/auth/register",
-        data, 
-        {
-          withCredentials: true,
-        },
-      );
-      console.log(res.data);
-      toast.success("User SingUp successFully")
-      setToggle(false);
-      setLoading(false);
-    } catch (error) {
-      console.log(error?.response?.data?.message);
-      toast.error(error?.response?.data?.message)
-      setLoading(false);
-    }
+  //     setToggle(false);
+  //     setLoading(false);
+  //   } catch (error) {
+  //     console.log(error?.response?.data?.message);
+  //     toast.error(error?.response?.data?.message)
+  //     setLoading(false);
+  //   }
+  // };
+
+  const handlerSubmit = () => {
+    const data = { firstName, lastName, email, password };
+
+    registerHandler(data)
+    // setToggle(false)
+    toast.success("User SignUp successfully");
   };
   return (
     <div className="h-[90vh] w-[70vw] flex bg-black">
@@ -163,7 +173,7 @@ const SingUp = ({ setToggle }) => {
             </div>
 
             <button
-              onClick={handelSingUp}
+              onClick={handlerSubmit}
               className="w-full bg-white text-black py-2 rounded-lg mt-4 font-medium cursor-pointer"
               disabled={loading}
             >
